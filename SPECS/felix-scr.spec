@@ -2,28 +2,31 @@
 
 Name:          felix-scr
 Version:       2.1.16
-Release:       1%{?dist}
+Release:       4%{?dist}
 Summary:       Apache Felix Service Component Runtime (SCR)
 License:       ASL 2.0
 URL:           http://felix.apache.org/documentation/subprojects/apache-felix-service-component-runtime.html
 
 Source0:       http://archive.apache.org/dist/felix/%{bundle}-%{version}-source-release.tar.gz
-Source1:       osgi.cmpn.tar.gz
 
 # Don't embed deps, use import-package instead
 Patch0: 0001-Use-import-package-instead-of-embedding-dependencies.patch
 
+# Drop dep on kxml/xpp, use the system SAX implementation instead
+Patch1: 0002-Drop-the-dependencies-on-kxml-xpp3.patch
+
+# SCL-specific sources
+Source100: osgi.cmpn.tar.gz
+
 BuildArch:     noarch
 
 BuildRequires:  maven-local
-BuildRequires:  mvn(net.sf.kxml:kxml2)
 BuildRequires:  mvn(org.apache.felix:felix-parent:pom:)
 BuildRequires:  mvn(org.apache.felix:maven-bundle-plugin)
 BuildRequires:  mvn(org.apache.felix:org.apache.felix.gogo.runtime)
 BuildRequires:  mvn(org.osgi:osgi.annotation)
 BuildRequires:  mvn(org.osgi:osgi.cmpn)
 BuildRequires:  mvn(org.osgi:osgi.core)
-BuildRequires:  mvn(xpp3:xpp3)
 
 %description
 Implementation of the OSGi Declarative Services Specification Version 1.3 (R6).
@@ -37,6 +40,7 @@ This package contains javadoc for %{name}.
 %prep
 %setup -q -n %{bundle}-%{version}
 %patch0 -p1
+%patch1 -p1
 
 # All these OSGi deps are provided in the compendium jar
 %pom_add_dep org.osgi:osgi.cmpn:7.0.0:provided
@@ -57,17 +61,10 @@ This package contains javadoc for %{name}.
 %pom_remove_dep :animal-sniffer-annotations
 sed -i -e '/IgnoreJRERequirement/d' src/main/java/org/apache/felix/scr/impl/manager/ThreadDump.java
 
-# Upstream kxml bundles xpp3. Since RHBZ#1299774 kxml no longer
-# bundles xpp3 packages. Add the dep to the pom. kxml requires xpp3
-# already.
-%pom_add_dep xpp3:xpp3:1.1.4c:compile
-# And since we are not bundling kxml, need to make it 'compile' scope
-# instead of 'provided' scope so it's pulled in by RPM requires
-%pom_change_dep net.sf.kxml:kxml2 net.sf.kxml:kxml2:2.2.2:compile
-
 %mvn_file : felix/%{bundle}
 
-tar xf %{SOURCE1}
+# Extract SCL-specific sources
+tar xf %{SOURCE100}
 
 %build
 # No test deps availables e.g org.ops4j.pax.url:pax-url-wrap
@@ -84,6 +81,16 @@ tar xf %{SOURCE1}
 %license LICENSE NOTICE
 
 %changelog
+* Tue Jan 28 2020 Fedora Release Engineering <releng@fedoraproject.org> - 2.1.16-4
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
+
+* Thu Jan 23 2020 Mat Booth <mat.booth@redhat.com> - 2.1.16-3
+- Drop requirement on kxml and xpp, patch to use the JDK SAX implementation
+  instead
+
+* Thu Jul 25 2019 Fedora Release Engineering <releng@fedoraproject.org> - 2.1.16-2
+- Rebuilt for https://fedoraproject.org/wiki/Fedora_31_Mass_Rebuild
+
 * Wed Mar 06 2019 Mat Booth <mat.booth@redhat.com> - 2.1.16-1
 - Update to latest upstream release for OSGi R7 support
 
