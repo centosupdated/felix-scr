@@ -2,7 +2,7 @@
 
 Name:          felix-scr
 Version:       2.1.16
-Release:       4%{?dist}
+Release:       6%{?dist}
 Summary:       Apache Felix Service Component Runtime (SCR)
 License:       ASL 2.0
 URL:           http://felix.apache.org/documentation/subprojects/apache-felix-service-component-runtime.html
@@ -68,7 +68,7 @@ tar xf %{SOURCE100}
 
 %build
 # No test deps availables e.g org.ops4j.pax.url:pax-url-wrap
-%mvn_build -f -- -Dfelix.java.version=7
+%mvn_build --xmvn-javadoc -f -- -Dfelix.java.version=7
 
 %install
 %mvn_install
@@ -81,6 +81,12 @@ tar xf %{SOURCE100}
 %license LICENSE NOTICE
 
 %changelog
+* Fri Jul 10 2020 Jiri Vanek <jvanek@redhat.com> - 2.1.16-6
+- Rebuilt for JDK-11, see https://fedoraproject.org/wiki/Changes/Java11
+
+* Tue Jun 16 2020 Jie Kang <jkang@redhat.com> - 2.1.16-5
+- Build javadoc with --xmvn-javadoc
+
 * Tue Jan 28 2020 Fedora Release Engineering <releng@fedoraproject.org> - 2.1.16-4
 - Rebuilt for https://fedoraproject.org/wiki/Fedora_32_Mass_Rebuild
 
